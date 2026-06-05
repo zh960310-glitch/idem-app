@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>IDEM · 城市探索</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#F8F7F5;--w:#fff;--s1:#F2F1EF;--s2:#ECEAE6;
+  --t1:#0D0D0D;--t2:#525250;--t3:#9B9B98;--t4:#BFBEBB;
+  --grn:#4CAF7D;--line:rgba(13,13,13,.07);--line2:rgba(13,13,13,.12);
+  --r:14px;--rsm:9px;--rf:999px;
+}
+body{background:#CFCBC3;display:flex;justify-content:center;padding:20px 0;min-height:100vh;}
+.phone{width:375px;height:812px;background:var(--bg);border-radius:46px;overflow:hidden;position:relative;box-shadow:0 28px 70px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.45);display:flex;flex-direction:column;flex-shrink:0;}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:114px;height:32px;background:#0D0D0D;border-radius:0 0 18px 18px;z-index:99;pointer-events:none;}
+.sb{height:44px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 24px 6px;font-size:11px;font-weight:500;color:var(--t1);}
+.sb-r{display:flex;align-items:center;gap:4px;font-size:10px;}
+.scr{display:none;flex:1;overflow:hidden;flex-direction:column;}
+.scr.on{display:flex;}
+.sc{flex:1;overflow-y:auto;overflow-x:hidden;}
+.sc::-webkit-scrollbar{display:none;}
+.nav{height:64px;background:var(--w);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;padding-bottom:4px;}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 12px;}
+.ni-i{font-size:19px;color:var(--t4);}
+.ni-l{font-size:9px;color:var(--t4);font-weight:500;}
+.ni.on .ni-i,.ni.on .ni-l{color:var(--t1);}
+.fab{width:44px;height:44px;background:var(--t1);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px;color:white;line-height:1;}
+.hd{background:var(--w);padding:12px 18px 0;flex-shrink:0;}
+.hd-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.logo{font-size:19px;font-weight:800;letter-spacing:1.5px;color:var(--t1);}
+.logo span{color:var(--grn);}
+.hd-r{display:flex;gap:7px;}
+.ibtn{width:32px;height:32px;border-radius:50%;background:var(--s1);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;}
+.city{font-size:11px;font-weight:500;color:var(--t2);cursor:pointer;}
+.greet{padding-bottom:14px;}
+.gsub{font-size:10px;color:var(--t3);margin-bottom:3px;}
+.gname{font-size:22px;font-weight:800;color:var(--t1);line-height:1.15;letter-spacing:-.3px;}
+.gbadge{display:inline-flex;background:var(--t1);color:white;font-size:8px;font-weight:700;padding:2px 6px;border-radius:var(--rf);margin-left:6px;letter-spacing:.4px;vertical-align:middle;transform:translateY(-2px);}
+.gday{font-size:10px;color:var(--t3);margin-top:3px;}
+.srow{display:flex;gap:7px;padding:9px 18px;background:var(--w);border-bottom:1px solid var(--line);}
+.spill{flex:1;display:flex;align-items:center;gap:7px;background:var(--s1);border-radius:var(--rf);padding:9px 13px;cursor:pointer;}
+.spill-t{font-size:12px;color:var(--t3);}
+.aibtn{display:flex;align-items:center;gap:5px;background:var(--t1);border-radius:var(--rf);padding:9px 15px;font-size:11px;font-weight:700;color:white;cursor:pointer;white-space:nowrap;}
+.tagrow{display:flex;gap:6px;padding:11px 18px;overflow-x:auto;background:var(--w);border-bottom:1px solid var(--line);}
+.tagrow::-webkit-scrollbar{display:none;}
+.tc{display:inline-flex;padding:5px 12px;border-radius:var(--rf);font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--line2);background:var(--w);color:var(--t2);white-space:nowrap;}
+.tc.sel{background:var(--t1);color:white;border-color:var(--t1);}
+.sec-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 9px;}
+.sec-t{font-size:13px;font-weight:600;color:var(--t1);}
+.sec-m{font-size:11px;color:var(--t3);cursor:pointer;}
+.hs{display:flex;gap:10px;padding:0 18px 16px;overflow-x:auto;}
+.hs::-webkit-scrollbar{display:none;}
+.ac{width:158px;flex-shrink:0;background:var(--w);border-radius:var(--r);border:1px solid var(--line);overflow:hidden;cursor:pointer;}
+.ac-img{height:94px;position:relative;overflow:hidden;}
+.ac-img img{width:100%;height:100%;object-fit:cover;}
+.ac-live{position:absolute;top:7px;left:7px;background:rgba(13,13,13,.65);color:white;font-size:8px;font-weight:700;padding:2px 6px;border-radius:var(--rf);}
+.ac-free{position:absolute;top:7px;right:7px;background:var(--grn);color:white;font-size:8px;font-weight:700;padding:2px 6px;border-radius:var(--rf);}
+.ac-body{padding:8px 10px 10px;}
+.ac-tag{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.4px;margin-bottom:2px;text-transform:uppercase;}
+.ac-name{font-size:12px;font-weight:500;color:var(--t1);line-height:1.3;margin-bottom:3px;}
+.ac-meta{font-size:10px;color:var(--t3);}
+.pc{background:var(--w);margin:0 12px 9px;border-radius:var(--r);border:1px solid var(--line);overflow:hidden;}
+.pt{display:flex;align-items:center;gap:9px;padding:11px 13px 8px;}
+.pav{width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;}
+.pav img{width:100%;height:100%;object-fit:cover;}
+.pname{font-size:12px;font-weight:600;color:var(--t1);}
+.ploc{font-size:10px;color:var(--t3);margin-top:1px;}
+.pbadge{font-size:8px;font-weight:700;padding:2px 5px;border-radius:var(--rf);background:var(--t1);color:white;margin-left:5px;}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;padding:0 13px 8px;}
+.ptag{font-size:10px;font-weight:500;color:var(--t2);padding:3px 8px;border-radius:var(--rf);border:1px solid var(--line2);background:var(--s1);}
+.ptxt{font-size:12px;color:var(--t2);padding:0 13px 10px;line-height:1.6;font-weight:300;}
+.pg1{padding:0 13px 10px;}.pg1 img{width:100%;height:160px;object-fit:cover;border-radius:9px;}
+.pg2{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:0 13px 10px;}
+.pg2 img{width:100%;height:115px;object-fit:cover;}
+.pg2 img:first-child{border-radius:9px 3px 3px 9px;}.pg2 img:last-child{border-radius:3px 9px 9px 3px;}
+.pg3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:0 13px 10px;height:140px;}
+.pg3 img{width:100%;height:100%;object-fit:cover;}
+.pg3 img:first-child{grid-row:1/3;border-radius:9px 3px 3px 9px;}
+.pg3 img:nth-child(2){border-radius:3px 9px 3px 3px;}.pg3 img:nth-child(3){border-radius:3px 3px 9px 3px;}
+.pp{padding:0 13px 10px;}
+.pp-row{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:4px;font-weight:500;}
+.pp-num{font-weight:600;color:var(--t1);}
+.pp-tr{height:3px;background:var(--s2);border-radius:2px;}
+.pp-fl{height:3px;background:var(--t1);border-radius:2px;}
+.pb{display:flex;border-top:1px solid var(--line);}
+.pb-p{flex:1;padding:11px;background:transparent;border:none;border-right:1px solid var(--line);font-size:12px;font-weight:500;color:var(--t3);cursor:pointer;}
+.pb-j{flex:1;padding:11px;background:var(--t1);border:none;font-size:12px;font-weight:600;color:white;cursor:pointer;}
+.pbots{display:flex;gap:11px;padding:9px 13px;border-top:1px solid var(--line);}
+.pbot{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--t3);cursor:pointer;}
+.pbot-go{margin-left:auto;font-size:10px;font-weight:600;color:var(--t1);cursor:pointer;}
+.srh{background:var(--w);padding:10px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.back{width:32px;height:32px;border-radius:50%;background:var(--s1);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--t1);flex-shrink:0;}
+.sr-box{flex:1;background:var(--s1);border-radius:var(--rf);padding:8px 13px;font-size:12px;color:var(--t2);font-weight:500;}
+.mtog{background:var(--t1);color:white;border:none;border-radius:var(--rf);padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;}
+.fbar{display:flex;gap:6px;padding:9px 14px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--w);}
+.fbar::-webkit-scrollbar{display:none;}
+.fc{padding:5px 12px;border-radius:var(--rf);border:1px solid var(--line2);font-size:11px;font-weight:500;color:var(--t2);background:var(--w);cursor:pointer;white-space:nowrap;}
+.fc.on{background:var(--t1);color:white;border-color:var(--t1);}
+.rcnt{padding:10px 14px 6px;font-size:11px;color:var(--t3);}
+.rcnt b{color:var(--t1);font-weight:600;}
+.rlist{padding:0 12px;display:flex;flex-direction:column;gap:7px;}
+.rc{background:var(--w);border-radius:var(--r);border:1px solid var(--line);display:flex;cursor:pointer;overflow:hidden;}
+.rc-img{width:78px;height:78px;flex-shrink:0;overflow:hidden;position:relative;}
+.rc-img img{width:100%;height:100%;object-fit:cover;}
+.rc-free{position:absolute;bottom:4px;left:4px;background:var(--grn);color:white;font-size:8px;font-weight:700;padding:2px 5px;border-radius:var(--rf);}
+.rc-body{flex:1;padding:10px 11px;display:flex;flex-direction:column;gap:2px;justify-content:center;}
+.rc-lbl{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.4px;text-transform:uppercase;}
+.rc-name{font-size:13px;font-weight:600;color:var(--t1);line-height:1.25;}
+.rc-meta{font-size:10px;color:var(--t3);}
+.rc-bot{display:flex;justify-content:space-between;align-items:center;margin-top:2px;}
+.rc-price{font-size:12px;font-weight:700;color:var(--t1);}
+.rc-stars{font-size:10px;color:var(--t3);}
+.mapwrap{flex:1;position:relative;overflow:hidden;}
+.mcw{position:absolute;inset:0;overflow:hidden;cursor:grab;user-select:none;}
+.mcw.drag{cursor:grabbing;}
+.minn{position:absolute;transform-origin:0 0;will-change:transform;}
+.maptop{position:absolute;top:0;left:0;right:0;z-index:30;background:var(--w);padding:10px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);}
+.mapfil{position:absolute;top:55px;left:0;right:0;display:flex;gap:5px;padding:8px 14px;overflow-x:auto;z-index:25;}
+.mapfil::-webkit-scrollbar{display:none;}
+.mfc{padding:5px 11px;border-radius:var(--rf);background:var(--w);border:none;font-size:10px;font-weight:600;color:var(--t2);box-shadow:0 1px 6px rgba(0,0,0,.1);cursor:pointer;white-space:nowrap;}
+.mfc.on{background:var(--t1);color:white;}
+.zbts{position:absolute;right:12px;z-index:30;display:flex;flex-direction:column;gap:5px;}
+.zbt{width:32px;height:32px;background:var(--w);border:1px solid var(--line2);border-radius:var(--rsm);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--t1);box-shadow:0 1px 5px rgba(0,0,0,.1);}
+.mkr{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;transform:translateX(-50%);}
+.mb{background:var(--w);border-radius:var(--rf);padding:4px 9px;font-size:10px;font-weight:700;color:var(--t1);box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;border:1px solid var(--line2);}
+.mb.a{background:var(--t1);color:white;}
+.mdot{width:6px;height:6px;border-radius:50%;background:var(--t3);border:2px solid white;margin-top:-1px;}
+.mdot.a{background:var(--grn);}
+.msh{position:absolute;bottom:0;left:0;right:0;background:var(--w);border-radius:18px 18px 0 0;box-shadow:0 -2px 14px rgba(0,0,0,.08);z-index:30;padding-bottom:10px;}
+.msh-h{width:32px;height:3px;background:var(--s2);border-radius:2px;margin:9px auto 0;}
+.msh-t{padding:8px 14px 6px;font-size:11px;font-weight:500;color:var(--t3);}
+.srow2{display:flex;gap:7px;padding:0 14px;overflow-x:auto;}
+.srow2::-webkit-scrollbar{display:none;}
+.sc2{width:128px;flex-shrink:0;background:var(--s1);border-radius:var(--rsm);overflow:hidden;cursor:pointer;border:1.5px solid transparent;}
+.sc2.sel{border-color:var(--t1);}
+.sc2-img{height:62px;overflow:hidden;}
+.sc2-img img{width:100%;height:100%;object-fit:cover;}
+.sc2-body{padding:6px 8px 8px;}
+.sc2-name{font-size:11px;font-weight:600;color:var(--t1);}
+.sc2-meta{font-size:9px;color:var(--t3);margin-top:1px;}
+.dimg{height:200px;overflow:hidden;position:relative;flex-shrink:0;}
+.dimg img{width:100%;height:100%;object-fit:cover;}
+.dbk{position:absolute;top:11px;left:11px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;backdrop-filter:blur(6px);}
+.dsv{position:absolute;top:11px;right:11px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.88);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;}
+.dtop{padding:14px 16px 12px;border-bottom:1px solid var(--line);}
+.dtags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.dtag{font-size:9px;font-weight:700;color:var(--t3);padding:3px 8px;border-radius:var(--rf);border:1px solid var(--line2);letter-spacing:.3px;text-transform:uppercase;}
+.dname{font-size:18px;font-weight:800;color:var(--t1);letter-spacing:-.3px;margin-bottom:6px;line-height:1.2;}
+.drat{display:flex;align-items:center;gap:5px;margin-bottom:9px;font-size:12px;}
+.dstars{color:#F0A500;}
+.dprice{font-size:20px;font-weight:800;color:var(--t1);}
+.dsec{padding:12px 16px;border-bottom:1px solid var(--line);}
+.dsect{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;}
+.tcard{background:var(--s1);border-radius:var(--rsm);padding:10px 12px;border:1px solid var(--line);}
+.tcard-l{font-size:8px;font-weight:700;color:var(--t3);letter-spacing:.7px;text-transform:uppercase;margin-bottom:4px;}
+.tcard-v{font-size:11px;font-weight:600;color:var(--t1);line-height:1.4;}
+.sbox{background:var(--s1);border-radius:var(--rsm);padding:10px 12px;border:1px solid var(--line);margin-bottom:8px;}
+.sbox-l{font-size:8px;font-weight:700;color:var(--t3);letter-spacing:.7px;text-transform:uppercase;margin-bottom:5px;}
+.sbox-t{font-size:12px;color:var(--t2);line-height:1.6;}
+.slot-row{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);margin-bottom:5px;font-weight:500;}
+.slot-n{font-weight:600;color:var(--t1);}
+.slot-tr{height:3px;background:var(--s2);border-radius:2px;}
+.slot-fl{height:3px;border-radius:2px;}
+.irow{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px;}
+.iico{font-size:14px;flex-shrink:0;margin-top:1px;}
+.itxt{font-size:12px;color:var(--t1);line-height:1.5;}
+.isub{font-size:10px;color:var(--t3);margin-top:1px;}
+.mmap{height:80px;background:var(--s1);border-radius:var(--rsm);overflow:hidden;cursor:pointer;position:relative;border:1px solid var(--line);}
+.mmap img{width:100%;height:100%;object-fit:cover;opacity:.7;}
+.mmap-l{position:absolute;bottom:7px;left:9px;font-size:10px;font-weight:700;color:var(--t1);background:rgba(255,255,255,.82);padding:2px 6px;border-radius:var(--rf);}
+.chips{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{padding:4px 10px;border-radius:var(--rf);background:var(--s1);font-size:11px;color:var(--t2);border:1px solid var(--line);}
+.revc{background:var(--s1);border-radius:var(--rsm);padding:10px 11px;margin-bottom:6px;border:1px solid var(--line);}
+.revh{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.revav{width:24px;height:24px;border-radius:50%;overflow:hidden;flex-shrink:0;}
+.revav img{width:100%;height:100%;object-fit:cover;}
+.revname{font-size:11px;font-weight:600;color:var(--t1);}
+.revdate{font-size:9px;color:var(--t3);}
+.revtxt{font-size:11px;color:var(--t2);line-height:1.55;font-weight:300;}
+.cta{padding:11px 16px;background:var(--w);display:flex;gap:7px;border-top:1px solid var(--line);flex-shrink:0;}
+.cta-fav{width:42px;height:42px;border-radius:var(--rsm);border:1px solid var(--line2);background:var(--w);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;flex-shrink:0;}
+.cta-main{flex:1;background:var(--t1);color:white;border:none;border-radius:var(--rsm);padding:11px;font-size:13px;font-weight:700;cursor:pointer;}
+.aio{position:absolute;inset:0;background:rgba(13,13,13,.5);z-index:500;display:flex;align-items:flex-end;}
+.aish{background:var(--w);border-radius:22px 22px 0 0;padding:20px 18px 26px;}
+.aish-t{font-size:18px;font-weight:800;color:var(--t1);margin-bottom:3px;}
+.aish-s{font-size:11px;color:var(--t3);margin-bottom:12px;}
+.aita{width:100%;background:var(--s1);border:1px solid var(--line2);border-radius:var(--r);padding:11px 13px;font-size:13px;color:var(--t1);resize:none;outline:none;line-height:1.6;font-weight:300;}
+.sugs{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 13px;}
+.sug{padding:5px 11px;border-radius:var(--rf);background:var(--s1);font-size:11px;font-weight:500;color:var(--t2);cursor:pointer;border:1px solid var(--line2);}
+.aisend{width:100%;background:var(--t1);color:white;border:none;border-radius:var(--rsm);padding:12px;font-size:13px;font-weight:700;cursor:pointer;}
+</style>
+</head>
+<body>
+<div style="display:flex;justify-content:center;padding:20px 0;min-height:100vh;background:#CFCBC3;">
+<div class="phone" id="phone">
+  <div class="notch"></div>
+  <div class="sb"><span>9:41</span><div class="sb-r"><span>●●●●</span><span>WiFi</span><span>🔋</span></div></div>
+  <div class="scr on" id="s-home">
+    <div class="hd">
+      <div class="hd-bar">
+        <div class="hd-r"><div class="ibtn">🔍</div><div class="ibtn">🔔</div></div>
+        <div class="logo">ID<span>E</span>M</div>
+        <div class="city">📍 군포시 ▾</div>
+      </div>
+      <div class="greet">
+        <div class="gsub">今天是你探索 IDEM 的第 23 天</div>
+        <div class="gname">Hey, Kwin<span class="gbadge">ACTIVE</span></div>
+        <div class="gday">周五 · 晴天 · 군포시</div>
+      </div>
+    </div>
+    <div class="srow">
+      <div class="spill" onclick="go('s-search')"><span style="font-size:13px">🔍</span><span class="spill-t">搜索活动、地点、心情…</span></div>
+      <div class="aibtn" onclick="showAI()">✦ AI</div>
+    </div>
+    <div class="tagrow" id="tagrow"></div>
+    <div class="sc">
+      <div class="sec-hd"><span class="sec-t">附近免费活动</span><span class="sec-m" onclick="go('s-search')">全部 →</span></div>
+      <div class="hs" id="hs"></div>
+      <div class="sec-hd" style="padding-top:6px"><span class="sec-t">大家在分享</span></div>
+      <div id="feed"></div>
+    </div>
+  </div>
+  <div class="scr" id="s-search">
+    <div class="srh">
+      <div class="back" onclick="go('s-home')">←</div>
+      <div class="sr-box">🔍 免费兴趣活动</div>
+      <button class="mtog" onclick="go('s-map')">🗺 地图</button>
+    </div>
+    <div class="fbar" id="fbar"></div>
+    <div class="sc">
+      <div class="rcnt">共 <b>8</b> 个免费活动</div>
+      <div class="rlist" style="padding-bottom:16px" id="rlist"></div>
+    </div>
+  </div>
+  <div class="scr" id="s-map" style="overflow:hidden">
+    <div class="mapwrap">
+      <div class="mcw" id="mcw">
+        <div class="minn" id="minn">
+          <svg width="860" height="860" viewBox="0 0 860 860" style="display:block">
+            <rect width="860" height="860" fill="#DDE8D6"/>
+            <rect x="25" y="35" width="165" height="130" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <rect x="330" y="28" width="150" height="115" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <rect x="592" y="72" width="190" height="152" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <rect x="55" y="268" width="210" height="192" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <rect x="362" y="248" width="172" height="152" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <rect x="630" y="288" width="172" height="192" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <rect x="38" y="534" width="192" height="152" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <rect x="305" y="515" width="230" height="172" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <rect x="612" y="554" width="192" height="152" rx="9" fill="#C5D9BC" opacity=".8"/>
+            <ellipse cx="192" cy="432" rx="86" ry="62" fill="#8ABCA4" opacity=".55"/>
+            <ellipse cx="535" cy="668" rx="72" ry="48" fill="#8ABCA4" opacity=".45"/>
+            <line x1="0" y1="210" x2="860" y2="210" stroke="white" stroke-width="8"/>
+            <line x1="0" y1="478" x2="860" y2="478" stroke="white" stroke-width="11"/>
+            <line x1="0" y1="698" x2="860" y2="698" stroke="white" stroke-width="7"/>
+            <line x1="230" y1="0" x2="230" y2="860" stroke="white" stroke-width="8"/>
+            <line x1="458" y1="0" x2="458" y2="860" stroke="white" stroke-width="11"/>
+            <line x1="688" y1="0" x2="688" y2="860" stroke="white" stroke-width="7"/>
+            <line x1="0" y1="344" x2="860" y2="344" stroke="white" stroke-width="5"/>
+            <line x1="0" y1="612" x2="860" y2="612" stroke="white" stroke-width="5"/>
+            <line x1="115" y1="0" x2="115" y2="860" stroke="white" stroke-width="5"/>
+            <line x1="344" y1="0" x2="344" y2="860" stroke="white" stroke-width="5"/>
+            <line x1="573" y1="0" x2="573" y2="860" stroke="white" stroke-width="5"/>
+            <line x1="0" y1="382" x2="860" y2="382" stroke="#7AA5D4" stroke-width="3.5" stroke-dasharray="11,5"/>
+            <line x1="286" y1="0" x2="286" y2="860" stroke="#D47A7A" stroke-width="3.5" stroke-dasharray="11,5"/>
+            <circle cx="430" cy="440" r="7" fill="#4CAF7D"/>
+            <circle cx="430" cy="440" r="18" fill="#4CAF7D" opacity=".2"/>
+          </svg>
+          <div id="markers"></div>
+        </div>
+      </div>
+      <div class="maptop">
+        <div class="back" onclick="go('s-search')">←</div>
+        <div style="flex:1;background:var(--s1);border-radius:var(--rf);padding:8px 13px;font-size:12px;color:var(--t3);">🔍 군포시 · 8个免费活动</div>
+        <button class="mtog" onclick="go('s-search')" style="padding:7px 11px;font-size:10px;">列表</button>
+      </div>
+      <div class="mapfil" id="mapfil"></div>
+      <div class="zbts" style="bottom:195px">
+        <div class="zbt" onclick="zoomIn()">+</div>
+        <div class="zbt" onclick="zoomOut()">−</div>
+      </div>
+      <div class="msh">
+        <div class="msh-h"></div>
+        <div class="msh-t">点击标记或卡片 → 查看详情</div>
+        <div class="srow2" id="srow2"></div>
+      </div>
+    </div>
+  </div>
+  <div class="scr" id="s-detail">
+    <div class="dimg"><img id="dh" src="" alt=""><div class="dbk" id="dbk">←</div><div class="dsv">🔖</div></div>
+    <div class="sc" id="dsc">
+      <div class="dtop">
+        <div class="dtags" id="dtags"></div>
+        <div class="dname" id="dname"></div>
+        <div class="drat"><span class="dstars">★★★★★</span><span id="drating" style="font-weight:600;color:var(--t1);margin-left:3px;"></span><span id="drcount" style="color:var(--t3);margin-left:3px;"></span></div>
+        <div><span class="dprice" id="dprice"></span><span id="dpsub" style="font-size:12px;color:var(--t3);margin-left:5px;"></span></div>
+      </div>
+      <div class="dsec" style="background:var(--s1)">
+        <div class="dsect">时间 &amp; 报名</div>
+        <div class="tgrid">
+          <div class="tcard"><div class="tcard-l">Date</div><div class="tcard-v" id="ddate"></div></div>
+          <div class="tcard"><div class="tcard-l">Time</div><div class="tcard-v" id="dtime"></div></div>
+        </div>
+        <div class="sbox"><div class="sbox-l">报名方式</div><div class="sbox-t" id="dsignup"></div></div>
+        <div class="slot-row"><span>当前名额</span><span class="slot-n" id="dslotn"></span></div>
+        <div class="slot-tr"><div class="slot-fl" id="dslotfl"></div></div>
+      </div>
+      <div class="dsec">
+        <div class="dsect">地点 &amp; 交通</div>
+        <div class="irow"><span class="iico">📍</span><div><div class="itxt" id="daddr"></div><div class="isub" id="ddist"></div></div></div>
+        <div class="irow"><span class="iico">🚌</span><div><div class="itxt" id="dtrans"></div><div class="isub" id="dtranssub"></div></div></div>
+        <div class="mmap" onclick="go('s-map')"><img id="dmini" src="" alt=""><div class="mmap-l">在地图中查看 →</div></div>
+      </div>
+      <div class="dsec">
+        <div class="dsect">联系方式</div>
+        <div class="irow"><span class="iico">👤</span><div><div class="itxt" id="dorg"></div><div class="isub">活动发起人</div></div></div>
+        <div class="irow"><span class="iico">💬</span><div><div class="itxt" id="dcon"></div><div class="isub" id="dconsub"></div></div></div>
+        <div class="irow"><span class="iico">📋</span><div><div class="itxt" style="font-weight:300;color:var(--t2)" id="dnote"></div></div></div>
+      </div>
+      <div class="dsec"><div class="dsect">活动标签</div><div class="chips" id="dchips"></div></div>
+      <div class="dsec" style="border-bottom:none">
+        <div class="dsect">最新分享</div>
+        <div id="drevs"></div>
+        <div id="drmore" style="text-align:center;padding:8px 0;font-size:11px;color:var(--t3);cursor:pointer;"></div>
+      </div>
+    </div>
+    <div class="cta"><div class="cta-fav">🔖</div><button class="cta-main" id="dcta"></button></div>
+  </div>
+  <div class="nav">
+    <div class="ni on" id="n-home" onclick="go('s-home')"><div class="ni-i">🏠</div><div class="ni-l">首页</div></div>
+    <div class="ni" id="n-search" onclick="go('s-search')"><div class="ni-i">🔍</div><div class="ni-l">探索</div></div>
+    <div class="fab" onclick="showAI()">+</div>
+    <div class="ni" id="n-map" onclick="go('s-map')"><div class="ni-i">🗺</div><div class="ni-l">地图</div></div>
+    <div class="ni" id="n-msg"><div class="ni-i">💬</div><div class="ni-l">消息</div></div>
+  </div>
+  <div class="aio" id="aio" style="display:none" onclick="if(event.target===this)hideAI()">
+    <div class="aish">
+      <div class="aish-t">AI 探索</div>
+      <div class="aish-s">用自然语言描述你的状态或想法</div>
+      <textarea class="aita" rows="3" placeholder="今天有点累，想在附近找个免费的户外活动…"></textarea>
+      <div class="sugs">
+        <span class="sug">今天很累</span><span class="sug">想亲近自然</span><span class="sug">免费活动</span>
+        <span class="sug">只有1小时</span><span class="sug">找搭子</span><span class="sug">适合拍照</span>
+      </div>
+      <button class="aisend" onclick="hideAI();go('s-search')">开始探索 →</button>
+    </div>
+  </div>
+</div>
+</div>
+ 
+<script>
+const A=[
+  {id:0,hero:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=500&fit=crop',mini:'https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=800&h=200&fit=crop',tags:['户外','徒步','免费'],name:'수리산 새벽 산행',rating:'4.9',rcount:'· 312人',price:'免费',psub:'· 每日开放',date:'每天\n全年不间断',time:'05:30 – 日落\n约3–4小时',signup:'无需报名，直接前往登山口。建议提前查看天气，雨天路滑注意安全。',slots:0,stotal:0,addr:'경기도 군포시 수리산 등산로 입구',dist:'距当前位置 3.2 km',trans:'버스 15분 또는 택시 10분',transsub:'산본역 3번 출구 근처',org:'수리산 산악회 (자유 개방)',con:'별도 연락처 없음',consub:'自由前往',note:'등산화 착용 권장. 식수 지참 필수. 반려동물 가능(목줄 필수).',chips:['山地徒步','清晨','摄影','独行可','组队更好','宠物友好'],revs:[{av:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=60&h=60&fit=crop',name:'Minji',date:'2天前 · ★★★★★',txt:'새벽에 올라갔는데 운무가 너무 예뻤어요 ☁️ 완전 무료인 게 믿기지 않아요!'},{av:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&h=60&fit=crop',name:'Junho',date:'5天前 · ★★★★★',txt:'相机背上就出发，光线真的很美，强烈推荐！'}],rmore:'查看全部 312 条 →',cta:'免费前往 →'},
+  {id:1,hero:'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&h=500&fit=crop',mini:'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800&h=200&fit=crop',tags:['摄影','街拍','免费'],name:'골목 스트리트 포토워크',rating:'4.8',rcount:'· 87人',price:'免费',psub:'· 本周六',date:'每月第2、4个\n周六',time:'14:00 – 17:00\n约3小时',signup:'IDEM内点击「参加」报名，截止活动前一天22:00。',slots:6,stotal:15,addr:'군포시 산본동 골목 일대\n集合：산본역 1번 출구',dist:'距当前位置 1.5 km',trans:'地铁 4号线 산본역 1번 출구',transsub:'出口步行3分钟',org:'Junho (도시탐험가)',con:'IDEM @junho_photo',consub:'오픈카톡: streetphoto_gunpo',note:'相机手机均可，胶片机尤其欢迎！结束后有作品交流。',chips:['街拍','胶片','城市游走','相机可','手机可','初学友好'],revs:[{av:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=60&h=60&fit=crop',name:'Soyeon',date:'3天前 · ★★★★★',txt:'골목 구석구석 몰랐던 장소 발견！Junho씨 친절하게 알려줘서 너무 좋았어요 📸'},{av:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=60&h=60&fit=crop',name:'Minji',date:'上周 · ★★★★☆',txt:'완전 무료인데 너무 알차요！'}],rmore:'查看全部 87 条 →',cta:'参加活动 →'},
+  {id:2,hero:'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&h=500&fit=crop',mini:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&h=200&fit=crop',tags:['读书','共读','免费'],name:'책방 독서 모임',rating:'4.9',rcount:'· 54人',price:'免费',psub:'· 茶水自备',date:'每周日',time:'14:00 – 16:00\n约2小时',signup:'KakaoTalk联系 Hyun 告知能否参加。没读完也OK！',slots:4,stotal:8,addr:'산본 골목 작은책방\n(报名后发送具体地址)',dist:'距当前位置 0.9 km',trans:'산본역 도보 8분',transsub:'골목 안쪽 파란 문 건물',org:'Hyun (책방 운영자)',con:'KakaoTalk: hyun_reads',consub:'IDEM @hyun_reads',note:'本周：『노르웨이의 숲』。带自己的饮料，安静氛围。',chips:['村上春树','小说','安静','小圈子','每周固定','茶话会'],revs:[{av:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=60&h=60&fit=crop',name:'Hyun',date:'1周前 · ★★★★★',txt:'책방이 너무 아늑해서 시간 가는 줄 몰랐어요 📚'},{av:'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=60&h=60&fit=crop',name:'Yuna',date:'2周前 · ★★★★★',txt:'처음인데 너무 따뜻하게 맞아줬어요. 책보다 인생 이야기가 더 많았던 것 같기도 ㅎㅎ'}],rmore:'查看全部 54 条 →',cta:'联系报名 →'},
+  {id:3,hero:'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800&h=500&fit=crop',mini:'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800&h=200&fit=crop',tags:['音乐','Busking','免费'],name:'광장 버스킹 인디 나이트',rating:'4.8',rcount:'· 203人',price:'免费',psub:'· 自由观看',date:'每周五晚',time:'19:00 – 21:30\n约2.5小时',signup:'无需报名，直接到场！乐手演出申请请提前一周在IDEM内提交。',slots:0,stotal:0,addr:'군포시 산본 중앙광장\n산본역 분수대 앞',dist:'距当前位置 2.1 km',trans:'地铁 4号线 산본역 바로 앞',transsub:'出站即到，주차 불가',org:'군포 인디씬 콜렉티브',con:'Instagram: @gunpo_indie',consub:'演出申请·问询 DM',note:'每周2-3支乐队。맥주 한 캔 들고 오세요 🍺 雨天取消（SNS确认）。',chips:['인디밴드','Busking','야외','무료입장','맥주OK','每周五'],revs:[{av:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=60&h=60&fit=crop',name:'Soyeon',date:'1天前 · ★★★★★',txt:'이번 주 밴드 대박！퇴근하고 바로 달려갔는데 너무 행복했음 🎸'},{av:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&h=60&fit=crop',name:'Junho',date:'上周五 · ★★★★★',txt:'군포에 이런 게 있는 줄 몰랐어요. 분위기 너무 좋아요！'}],rmore:'查看全部 203 条 →',cta:'查看本周演出 →'},
+  {id:4,hero:'https://images.unsplash.com/photo-1578926375605-eaf7559b1458?w=800&h=500&fit=crop',mini:'https://images.unsplash.com/photo-1535016120720-40c646be5580?w=800&h=200&fit=crop',tags:['艺术','公共装置','免费'],name:'공공미술 야외 조각 공원',rating:'4.7',rcount:'· 156人',price:'免费',psub:'· 长期开放',date:'全年开放\n导览每周六',time:'公园全天\n导览 14:00起',signup:'自由参观无需预约。免费导览每周六14:00出发，先到先得限20人。',slots:11,stotal:20,addr:'군포시 아트리움 야외 조각 공원\n아트리움 본관 옆',dist:'距当前位置 1.8 km',trans:'버스 10분 또는 도보 25분',transsub:'산본역 2번 출구，주차 가능',org:'군포 아트리움 공공예술팀',con:'Tel: 031-XXX-XXXX',consub:'artrium@gunpo.go.kr',note:'상설 조각 28점 전시. 사진 촬영 자유. 반려동물 목줄 착용 후 입장 가능.',chips:['현대조각','야외전시','사진명소','무료 도슨트','반려동물 가능','셀프 투어'],revs:[{av:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=60&h=60&fit=crop',name:'Minji',date:'3天前 · ★★★★★',txt:'도슨트 분 설명이 너무 재밌어요！현대미술이 이렇게 친근할 수 있다니 👏'},{av:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=60&h=60&fit=crop',name:'Hyun',date:'上周 · ★★★★☆',txt:'사진 찍기 진짜 좋아요. 무료인 게 믿기지 않음！'}],rmore:'查看全部 156 条 →',cta:'参加导览 →'},
+  {id:5,hero:'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&h=500&fit=crop',mini:'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=800&h=200&fit=crop',tags:['运动','瑜伽','免费'],name:'광교호수 아침 요가 모임',rating:'4.9',rcount:'· 78人',price:'免费',psub:'· 垫子自备',date:'每周三 & 周六',time:'07:00 – 08:00\n约60分钟',signup:'IDEM内报名或直接到场。首次建议提前报名便于安排位置。',slots:5,stotal:20,addr:'광교호수공원 잔디밭\n호수 동쪽 잔디 광장',dist:'距当前位置 1.2 km',trans:'도보 15분 또는 자전거 7분',transsub:'산본역에서 따릉이 이용 가능',org:'Yuna (요가 강사 자격증 보유)',con:'KakaoTalk: yuna_yoga_life',consub:'IDEM @yuna_yoga',note:'요가 매트 지참 필수. 초보 완전 환영. 날씨 좋은 날엔 명상도 있어요 🧘',chips:['아침 요가','호수뷰','초보 환영','명상','야외','무료'],revs:[{av:'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=60&h=60&fit=crop',name:'Yuna',date:'2天前 · ★★★★★',txt:'호수 보면서 하는 요가는 진짜 다른 세계예요 🌅'},{av:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&h=60&fit=crop',name:'Junho',date:'1周前 · ★★★★★',txt:'Yuna씨가 너무 잘 가르쳐줘서 초보인데 전혀 어렵지 않았어요！'}],rmore:'查看全部 78 条 →',cta:'参加瑜伽 →'},
+  {id:6,hero:'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=800&h=500&fit=crop',mini:'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=800&h=200&fit=crop',tags:['手工','市集','免费入场'],name:'지역 수공예 플리마켓',rating:'4.6',rcount:'· 92人',price:'免费入场',psub:'· 摊位另议',date:'每月最后\n周末（六&日）',time:'11:00 – 18:00\n两天',signup:'逛市集无需报名。摆摊请提前2周在IDEM内提交申请（附作品照片）。',slots:0,stotal:0,addr:'군포시 산본 문화광장\n산본 중앙공원 내',dist:'距当前位置 2.6 km',trans:'산본역 도보 12분 / 자전거 5분',transsub:'주차 협소, 대중교통 권장',org:'군포 크리에이터 네트워크',con:'Instagram: @gunpo_flea',consub:'flea@gunpo-creators.com',note:'매월 40여 개 수공예 부스. 도자기, 뜨개, 가죽공예, 식물 등.',chips:['수공예','도자기','뜨개','가죽','식물','플리마켓'],revs:[{av:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=60&h=60&fit=crop',name:'Soyeon',date:'上月 · ★★★★★',txt:'구경만 해도 힐링돼요 🌿 도자기 미니 화분 샀는데 너무 예뻐요！'},{av:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=60&h=60&fit=crop',name:'Minji',date:'上月 · ★★★★☆',txt:'작가들이랑 직접 이야기 나눌 수 있어서 더 특별해요.'}],rmore:'查看全部 92 条 →',cta:'查看本期摊位 →'},
+  {id:7,hero:'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&h=500&fit=crop',mini:'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&h=200&fit=crop',tags:['음악','인디','免费'],name:'인디 클럽 소규모 공연',rating:'4.8',rcount:'· 67人',price:'免费',psub:'· 最低消费₩8,000',date:'每周四晚',time:'20:00 – 23:00\n约3小时',signup:'无需提前报名，到场点消费即可（음료 1잔 이상）。建议20:00前到达。',slots:12,stotal:40,addr:'군포시 산본 인디 클럽 B1\n(具体地址见地图)',dist:'距当前位置 3.0 km',trans:'산본역 도보 18분 또는 택시 5분',transsub:'야간 버스 확인 필요',org:'인디 클럽 운영진',con:'Instagram: @gunpo_indie_club',consub:'演出申请·问询 DM',note:'매주 로컬 인디밴드 2팀. 미성년자 입장 불가.',chips:['인디밴드','라이브 공연','소규모','클럽','로컬아티스트','매주 목요일'],revs:[{av:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=60&h=60&fit=crop',name:'Junho',date:'2天前 · ★★★★★',txt:'지난주 밴드 진짜 미쳤어요 🎸 이런 공연을 이 가격에！'},{av:'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=60&h=60&fit=crop',name:'Yuna',date:'上周 · ★★★★★',txt:'혼자 와도 전혀 어색하지 않아요. 다들 음악에 집중하고 있어서.'}],rmore:'查看全部 67 条 →',cta:'查看本周演出 →'}
+];
+const MKRPOS=[{l:'22%',t:'15%'},{l:'61%',t:'23%'},{l:'38%',t:'43%'},{l:'52%',t:'61%'},{l:'76%',t:'47%'},{l:'19%',t:'55%'},{l:'70%',t:'69%'},{l:'34%',t:'74%'}];
+const TAGS=['全部','🌿 户外','📸 摄影','🎨 艺术','📚 读书','🎵 音乐','🏃 运动'];
+const FILTERS=['全部','🌿 户外','📸 摄影','📚 读书','🎵 音乐','🎨 艺术','🏃 运动'];
+const MAPFILS=['全部','🌿 户外','📸 摄影','📚 读书','🎵 音乐','🎨 艺术'];
+let tx=-(860/2-187),ty=-(860/2-290),scale=0.72,drag=false,sx=0,sy=0,stx=0,sty=0;
+ 
+function go(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  const map={'s-home':'n-home','s-search':'n-search','s-map':'n-map','s-detail':'n-home'};
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const ni=document.getElementById(map[id]||'n-home');
+  if(ni) ni.classList.add('on');
+}
+function showAI(){document.getElementById('aio').style.display='flex';}
+function hideAI(){document.getElementById('aio').style.display='none';}
+ 
+function openDetail(id,from){
+  var d=A[id];
+  document.getElementById('dh').src=d.hero;
+  document.getElementById('dbk').onclick=function(){go(from);};
+  document.getElementById('dtags').innerHTML=d.tags.map(t=>'<span class="dtag">'+t+'</span>').join('');
+  document.getElementById('dname').textContent=d.name;
+  document.getElementById('drating').textContent=d.rating;
+  document.getElementById('drcount').textContent=d.rcount;
+  document.getElementById('dprice').textContent=d.price;
+  document.getElementById('dpsub').textContent=d.psub;
+  document.getElementById('ddate').innerHTML=d.date.replace(/\n/g,'<br>');
+  document.getElementById('dtime').innerHTML=d.time.replace(/\n/g,'<br>');
+  document.getElementById('dsignup').textContent=d.signup;
+  if(d.stotal>0){
+    document.getElementById('dslotn').textContent=d.slots+' / '+d.stotal+' 人';
+    document.getElementById('dslotfl').style.cssText='width:'+Math.round(d.slots/d.stotal*100)+'%;background:var(--t1)';
+  } else {
+    document.getElementById('dslotn').textContent='自由参与，不限人数';
+    document.getElementById('dslotfl').style.cssText='width:100%;background:var(--grn)';
+  }
+  document.getElementById('daddr').innerHTML=d.addr.replace(/\n/g,'<br>');
+  document.getElementById('ddist').textContent=d.dist;
+  document.getElementById('dtrans').textContent=d.trans;
+  document.getElementById('dtranssub').textContent=d.transsub;
+  document.getElementById('dmini').src=d.mini;
+  document.getElementById('dorg').textContent=d.org;
+  document.getElementById('dcon').textContent=d.con;
+  document.getElementById('dconsub').textContent=d.consub;
+  document.getElementById('dnote').textContent=d.note;
+  document.getElementById('dchips').innerHTML=d.chips.map(c=>'<span class="chip">'+c+'</span>').join('');
+  document.getElementById('drevs').innerHTML=d.revs.map(r=>'<div class="revc"><div class="revh"><div class="revav"><img src="'+r.av+'" alt=""></div><div><div class="revname">'+r.name+'</div><div class="revdate">'+r.date+'</div></div></div><div class="revtxt">'+r.txt+'</div></div>').join('');
+  document.getElementById('drmore').textContent=d.rmore;
+  document.getElementById('dcta').textContent=d.cta;
+  document.getElementById('dsc').scrollTop=0;
+  go('s-detail');
+}
+ 
+function openFromMap(id){
+  document.querySelectorAll('.mb').forEach((b,i)=>b.classList.toggle('a',i===id));
+  document.querySelectorAll('.mdot').forEach((b,i)=>b.classList.toggle('a',i===id));
+  document.querySelectorAll('.sc2').forEach((b,i)=>b.classList.toggle('sel',i===id));
+  var sc=document.getElementById('sc2-'+id);
+  if(sc) sc.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+  openDetail(id,'s-map');
+}
+ 
+function applyT(){document.getElementById('minn').style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')';}
+function zoomIn(){scale=Math.min(2.2,scale+0.2);applyT();}
+function zoomOut(){scale=Math.max(0.4,scale-0.2);applyT();}
+ 
+(function(){
+  var w=document.getElementById('mcw');
+  w.addEventListener('mousedown',function(e){if(e.target.closest('.mkr'))return;drag=true;w.classList.add('drag');sx=e.clientX;sy=e.clientY;stx=tx;sty=ty;e.preventDefault();});
+  document.addEventListener('mousemove',function(e){if(!drag)return;tx=stx+(e.clientX-sx);ty=sty+(e.clientY-sy);applyT();});
+  document.addEventListener('mouseup',function(){drag=false;var cw=document.getElementById('mcw');if(cw)cw.classList.remove('drag');});
+  w.addEventListener('touchstart',function(e){if(e.target.closest('.mkr'))return;if(e.touches.length===1){drag=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;stx=tx;sty=ty;}},{passive:true});
+  w.addEventListener('touchmove',function(e){if(!drag||e.touches.length!==1)return;tx=stx+(e.touches[0].clientX-sx);ty=sty+(e.touches[0].clientY-sy);applyT();},{passive:true});
+  w.addEventListener('touchend',function(){drag=false;});
+  w.addEventListener('wheel',function(e){e.preventDefault();scale=Math.min(2.2,Math.max(0.4,scale+(e.deltaY>0?-0.1:0.1)));applyT();},{passive:false});
+  applyT();
+})();
+ 
+(function(){
+  var tr=document.getElementById('tagrow');
+  TAGS.forEach(function(t){
+    var s=document.createElement('span');
+    s.className='tc'+(t==='全部'?' sel':'');
+    s.textContent=t;
+    s.onclick=function(){document.querySelectorAll('#tagrow .tc').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');};
+    tr.appendChild(s);
+  });
+  var fb=document.getElementById('fbar');
+  FILTERS.forEach(function(f){
+    var b=document.createElement('button');
+    b.className='fc'+(f==='全部'?' on':'');
+    b.textContent=f;
+    b.onclick=function(){document.querySelectorAll('#fbar .fc').forEach(x=>x.classList.remove('on'));b.classList.add('on');};
+    fb.appendChild(b);
+  });
+  var mf=document.getElementById('mapfil');
+  MAPFILS.forEach(function(f){
+    var b=document.createElement('button');
+    b.className='mfc'+(f==='全部'?' on':'');
+    b.textContent=f;
+    b.onclick=function(){document.querySelectorAll('#mapfil .mfc').forEach(x=>x.classList.remove('on'));b.classList.add('on');};
+    mf.appendChild(b);
+  });
+  var hs=document.getElementById('hs');
+  [{id:0,tag:'户外·徒步',meta:'📍 3.2km · 今日',live:true},{id:1,tag:'摄影·街拍',meta:'📍 1.5km · 本周六'},{id:2,tag:'读书·共读',meta:'📍 0.9km · 每周日'},{id:3,tag:'音乐·Busking',meta:'📍 2.1km · 每周五'},{id:5,tag:'运动·瑜伽',meta:'📍 1.2km · 每周三六'}].forEach(function(c){
+    var el=document.createElement('div');el.className='ac';
+    el.innerHTML='<div class="ac-img"><img src="'+A[c.id].hero+'" alt="">'+(c.live?'<span class="ac-live">LIVE</span>':'')+'<span class="ac-free">免费</span></div><div class="ac-body"><div class="ac-tag">'+c.tag+'</div><div class="ac-name">'+A[c.id].name+'</div><div class="ac-meta">'+c.meta+'</div></div>';
+    el.onclick=function(){openDetail(c.id,'s-home');};hs.appendChild(el);
+  });
+  var fd=document.getElementById('feed');
+  [{id:0,av:'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop',un:'Minji 🌿',badge:'自搭',loc:'32分钟前 · 광교호수공원',tags:['#户外','#湖边散步'],txt:'今天傍晚的光教湖真的绝了，余晖打在水面整个人瞬间放松 🌅 完全免费！强烈推荐下班后来走走～',type:'pg1',imgs:['https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=700&h=400&fit=crop'],prog:[2,5],joinId:0},
+  {id:1,av:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop',un:'Junho 📸',loc:'昨天 · 군포 골목',tags:['#街拍','#胶片感'],txt:'周末带着胶片机出门，군포 골목里随手拍都有惊喜。有没有人一起出来扫街？🎞',type:'pg2',imgs:['https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&h=300&fit=crop','https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=400&h=300&fit=crop'],likes:214,cmts:38,goId:1},
+  {id:4,av:'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop',un:'Soyeon 🎨',loc:'2天前 · 아트리움',tags:['#艺术展','#公共艺术'],txt:'아트리움 야외 조각 공원 진짜 숨겨진 보석！입장무료인데 퀄리티 미쳤음 🗿',type:'pg3',imgs:['https://images.unsplash.com/photo-1578926375605-eaf7559b1458?w=400&h=400&fit=crop','https://images.unsplash.com/photo-1545178803-4056771d60a3?w=300&h=200&fit=crop','https://images.unsplash.com/photo-1535016120720-40c646be5580?w=300&h=200&fit=crop'],likes:342,cmts:61,goId:4},
+  {id:2,av:'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop',un:'Hyun 📚',badge:'自搭',loc:'3天前 · 산본 책방',tags:['#共读','#村上春树'],txt:'每周日下午2点，산본 책방에서 독서 모임。이번 주 책은 「노르웨이의 숲」. 누구나 환영 🍵 완전 무료!',type:'pg1',imgs:['https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=700&h=360&fit=crop'],prog:[4,8],joinId:2},
+  {id:3,av:'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=80&h=80&fit=crop',un:'Yuna 🎵',loc:'4天前 · 군포 광장',tags:['#버스킹','#인디음악'],txt:'매주 금요일 저녁 군포광장 버스킹 🎸 이번 주는 인디밴드 3팀！입장 무료',type:'pg2',imgs:['https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=400&h=300&fit=crop','https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=300&fit=crop'],likes:189,cmts:29,goId:3}
+  ].forEach(function(f){
+    var el=document.createElement('div');el.className='pc';
+    var imgs=f.type==='pg1'?'<div class="pg1"><img src="'+f.imgs[0]+'" alt=""></div>':f.type==='pg2'?'<div class="pg2"><img src="'+f.imgs[0]+'" alt=""><img src="'+f.imgs[1]+'" alt=""></div>':'<div class="pg3"><img src="'+f.imgs[0]+'" alt=""><img src="'+f.imgs[1]+'" alt=""><img src="'+f.imgs[2]+'" alt=""></div>';
+    var prog=f.prog?'<div class="pp"><div class="pp-row"><span>组队进度</span><span class="pp-num">'+f.prog[0]+' / '+f.prog[1]+'</span></div><div class="pp-tr"><div class="pp-fl" style="width:'+Math.round(f.prog[0]/f.prog[1]*100)+'%"></div></div></div>':'';
+    var bot=f.joinId!==undefined?'<div class="pb"><button class="pb-p">跳过</button><button class="pb-j" data-id="'+f.joinId+'">参加 →</button></div>':'<div class="pbots"><div class="pbot">❤️ '+f.likes+'</div><div class="pbot">💬 '+f.cmts+'</div><div class="pbot-go" data-goid="'+f.goId+'">📍 查看活动 →</div></div>';
+    el.innerHTML='<div class="pt"><div class="pav"><img src="'+f.av+'" alt=""></div><div><div class="pname">'+f.un+(f.badge?'<span class="pbadge">'+f.badge+'</span>':'')+'</div><div class="ploc">'+f.loc+'</div></div></div><div class="ptags">'+f.tags.map(t=>'<span class="ptag">'+t+'</span>').join('')+'</div><div class="ptxt">'+f.txt+'</div>'+imgs+prog+bot;
+    fd.appendChild(el);
+  });
+  fd.addEventListener('click',function(e){
+    var jb=e.target.closest('.pb-j'),gb=e.target.closest('.pbot-go');
+    if(jb) openDetail(parseInt(jb.dataset.id),'s-home');
+    if(gb) openDetail(parseInt(gb.dataset.goid),'s-home');
+  });
+  var rl=document.getElementById('rlist');
+  [{id:0,lbl:'户外·徒步',meta:'📍 3.2km · 今日 06:00',price:'免费',stars:'★ 4.9 · 312人'},{id:1,lbl:'摄影·街拍',meta:'📍 1.5km · 本周六 14:00',price:'免费',stars:'★ 4.8 · 87人'},{id:2,lbl:'读书·共读',meta:'📍 0.9km · 每周日 14:00',price:'免费',stars:'★ 4.9 · 54人'},{id:3,lbl:'음악·Busking',meta:'📍 2.1km · 每周五 19:00',price:'免费',stars:'★ 4.8 · 203人'},{id:4,lbl:'艺术·公共装置',meta:'📍 1.8km · 长期开放',price:'免费',stars:'★ 4.7 · 156人'},{id:5,lbl:'运动·晨练',meta:'📍 1.2km · 每周三 07:00',price:'免费',stars:'★ 4.9 · 78人'},{id:6,lbl:'手工·市集',meta:'📍 2.6km · 本周末',price:'免费入场',stars:'★ 4.6 · 92人'},{id:7,lbl:'음악·演出',meta:'📍 3.0km · 每周四 20:00',price:'免费',stars:'★ 4.8 · 67人'}].forEach(function(c){
+    var el=document.createElement('div');el.className='rc';
+    el.innerHTML='<div class="rc-img"><img src="'+A[c.id].hero+'" alt=""><span class="rc-free">免费</span></div><div class="rc-body"><div class="rc-lbl">'+c.lbl+'</div><div class="rc-name">'+A[c.id].name+'</div><div class="rc-meta">'+c.meta+'</div><div class="rc-bot"><span class="rc-price">'+c.price+'</span><span class="rc-stars">'+c.stars+'</span></div></div>';
+    el.onclick=function(){openDetail(c.id,'s-search');};rl.appendChild(el);
+  });
+  var mc=document.getElementById('markers'),sr=document.getElementById('srow2');
+  A.forEach(function(a,i){
+    var m=document.createElement('div');m.className='mkr';
+    m.style.cssText='left:'+MKRPOS[i].l+';top:'+MKRPOS[i].t+';position:absolute';
+    m.innerHTML='<div class="mb'+(i===1?' a':'')+'" >'+a.tags[0]+' '+a.name.slice(0,5)+'</div><div class="mdot'+(i===1?' a':'')+'"></div>';
+    m.onclick=function(){openFromMap(i);};mc.appendChild(m);
+    var s=document.createElement('div');s.className='sc2'+(i===1?' sel':'');s.id='sc2-'+i;
+    s.innerHTML='<div class="sc2-img"><img src="'+a.hero+'" alt=""></div><div class="sc2-body"><div class="sc2-name">'+a.name.slice(0,8)+(a.name.length>8?'…':'')+'</div><div class="sc2-meta">'+a.psub.replace('·','').trim()+'</div></div>';
+    s.onclick=function(){openFromMap(i);};sr.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
